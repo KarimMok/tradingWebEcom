@@ -1,4 +1,6 @@
 import Book from "./book.jpg";
+import Formulaire from "./fomulaire";
+
 export default function App() {
   const phone = "213XXXXXXXXX";
 
@@ -60,17 +62,17 @@ export default function App() {
         <div style={grid}>
           {/* BOOK */}
           <div style={card}>
-          <img
-      src={Book}
-      alt="Livre de trading"
-      style={{
-        width: "100%",
-        maxHeight: "250px",
-        objectFit: "cover",
-        borderRadius: "10px",
-        marginBottom: "10px",
-      }}
-    />
+            <img
+              src={Book}
+              alt="Livre de trading"
+              style={{
+                width: "100%",
+                maxHeight: "250px",
+                objectFit: "cover",
+                borderRadius: "10px",
+                marginBottom: "10px",
+              }}
+            />
             <h3>📘 كتاب التداول</h3>
             <p style={priceGreen}>4500 DA</p>
             <p>من 0 إلى الاحتراف</p>
@@ -133,8 +135,8 @@ export default function App() {
         }}
       >
         <h2 style={{ color: "#D4AF37" }}>طلب سريع 📦</h2>
-
-        <div style={form}>
+        <Formulaire />
+        {/* <div style={form}>
           <input placeholder="الاسم الكامل" style={input} />
           <input placeholder="رقم الهاتف" style={input} />
           <input placeholder="الولاية" style={input} />
@@ -152,7 +154,7 @@ export default function App() {
           >
             تأكيد الطلب
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );
@@ -163,10 +165,10 @@ export default function App() {
 const grid = {
   display: "flex",
   justifyContent: "center",
-  gap: "25px",
+  gap: "20px",
   flexWrap: "wrap",
-  marginTop: "40px",
-};
+  marginTop: "20px",
+} as const;
 
 const card = {
   width: "320px",
