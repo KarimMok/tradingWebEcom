@@ -26,6 +26,7 @@ const PHONE = "213XXXXXXXXX";
 interface OfferCard {
   emoji: string;
   title: string;
+  option: string;
   price: string;
   priceColor: string;
   desc: string;
@@ -38,6 +39,7 @@ const OFFERS: OfferCard[] = [
   {
     emoji: "📘",
     title: "كتاب التداول",
+    option: "📘 كتاب",
     price: "4500 DA",
     priceColor: C.green,
     desc: "من 0 إلى الاحتراف",
@@ -47,6 +49,7 @@ const OFFERS: OfferCard[] = [
   {
     emoji: "💽",
     title: "Formation USB",
+    option: "💽 USB",
     price: "12000 DA",
     priceColor: C.gold,
     desc: "استراتيجيات + متابعة",
@@ -56,6 +59,7 @@ const OFFERS: OfferCard[] = [
   {
     emoji: "💼",
     title: "Pack كامل",
+    option: "💼 Pack",
     price: "14900 DA",
     priceColor: C.blue,
     desc: "كتاب + USB + Bonus 🎁",
@@ -418,7 +422,9 @@ export default function HomePage() {
             <OfferCardItem
               key={offer.title}
               offer={offer}
-              onBook={() => navigate("/commander")}
+              onBook={() =>
+                navigate("/commander?offre=" + encodeURIComponent(offer.option))
+              }
             />
           ))}
         </div>

@@ -2,7 +2,7 @@ import { useState, ChangeEvent, CSSProperties } from "react";
 
 // 🔴 Remplace par ton URL Apps Script après déploiement
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycby5vjR1aKXFAbLdlbzBWQ2kvE--MaobWbvzGkJvvXxEEOBMKNKsgoFDjMLdMipLjAdD-w/exec";
+  "https://script.google.com/macros/s/AKfycbyJewistCbSOPWQO5B72avb_iUkGET_sODGlQ6tEpudsZvU7Ka2pkPvjrjN6MoghRZm/exec";
 
 interface FormData {
   nom: string;
@@ -13,6 +13,12 @@ interface FormData {
 
 type Status = "idle" | "loading" | "success" | "error";
 
+interface FormulaireProps {
+  transparent?: boolean;
+  offreParDefaut?: string;
+  verrouillerOffre?: boolean;
+}
+
 const OFFRES = [
   { value: "", label: "اختيار العرض", disabled: true },
   { value: "📘 كتاب", label: "📘 كتاب" },
@@ -20,26 +26,28 @@ const OFFRES = [
   { value: "💼 Pack", label: "💼 Pack" },
 ];
 
-const S: Record<string, CSSProperties> = {
+const getStyles = (transparent: boolean): Record<string, CSSProperties> => ({
   wrapper: {
-    minHeight: "100vh",
+    minHeight: transparent ? "auto" : "100vh",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    background:
-      "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
-    padding: "20px",
+    background: transparent
+      ? "rgba(10, 15, 30, 0.70)"
+      : "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+    padding: transparent ? "0" : "20px",
     fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    position: "relative" as const,
   },
   card: {
-    background: "rgba(255,255,255,0.05)",
-    backdropFilter: "blur(16px)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "20px",
-    padding: "40px 32px",
+    background: transparent ? "transparent" : "rgba(255,255,255,0.05)",
+    backdropFilter: transparent ? "none" : "blur(16px)",
+    border: transparent ? "none" : "1px solid rgba(255,255,255,0.1)",
+    borderRadius: transparent ? 0 : "20px",
+    padding: transparent ? "24px 20px" : "40px 32px",
     width: "100%",
     maxWidth: "420px",
-    boxShadow: "0 24px 48px rgba(0,0,0,0.4)",
+    boxShadow: transparent ? "none" : "0 24px 48px rgba(0,0,0,0.4)",
     direction: "rtl",
   },
   title: {
@@ -48,12 +56,14 @@ const S: Record<string, CSSProperties> = {
     fontWeight: 700,
     textAlign: "center",
     marginBottom: "8px",
+    textShadow: transparent ? "0 2px 12px rgba(0,0,0,0.8)" : "none",
   },
   subtitle: {
-    color: "rgba(255,255,255,0.5)",
+    color: "rgba(255,255,255,0.7)",
     fontSize: "13px",
     textAlign: "center",
     marginBottom: "28px",
+    textShadow: transparent ? "0 1px 8px rgba(0,0,0,0.8)" : "none",
   },
   field: {
     marginBottom: "16px",
@@ -61,8 +71,8 @@ const S: Record<string, CSSProperties> = {
   inputBase: {
     width: "100%",
     padding: "12px 16px",
-    background: "rgba(255,255,255,0.08)",
-    border: "1px solid rgba(255,255,255,0.15)",
+    background: transparent ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.08)",
+    border: "1px solid rgba(255,255,255,0.25)",
     borderRadius: "10px",
     color: "#ffffff",
     fontSize: "15px",
@@ -73,8 +83,8 @@ const S: Record<string, CSSProperties> = {
   selectBase: {
     width: "100%",
     padding: "12px 16px",
-    background: "#1a2744",
-    border: "1px solid rgba(255,255,255,0.15)",
+    background: transparent ? "rgba(0,0,0,0.5)" : "#1a2744",
+    border: "1px solid rgba(255,255,255,0.25)",
     borderRadius: "10px",
     color: "#ffffff",
     fontSize: "15px",
@@ -103,8 +113,8 @@ const S: Record<string, CSSProperties> = {
   successBox: {
     marginTop: "16px",
     padding: "12px",
-    background: "rgba(34,197,94,0.15)",
-    border: "1px solid rgba(34,197,94,0.3)",
+    background: "rgba(34,197,94,0.2)",
+    border: "1px solid rgba(34,197,94,0.4)",
     borderRadius: "10px",
     color: "#86efac",
     textAlign: "center" as const,
@@ -113,8 +123,8 @@ const S: Record<string, CSSProperties> = {
   errorBox: {
     marginTop: "16px",
     padding: "12px",
-    background: "rgba(239,68,68,0.15)",
-    border: "1px solid rgba(239,68,68,0.3)",
+    background: "rgba(239,68,68,0.2)",
+    border: "1px solid rgba(239,68,68,0.4)",
     borderRadius: "10px",
     color: "#fca5a5",
     textAlign: "center" as const,
@@ -126,22 +136,111 @@ const S: Record<string, CSSProperties> = {
     marginTop: "4px",
     paddingRight: "4px",
   },
-};
+  // ── Styles du dialogue de confirmation ──
+  overlay: {
+    position: "fixed" as const,
+    inset: 0,
+    background: "rgba(0,0,0,0.65)",
+    backdropFilter: "blur(4px)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1000,
+    padding: "20px",
+  },
+  modal: {
+    background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
+    border: "1px solid rgba(255,255,255,0.15)",
+    borderRadius: "18px",
+    padding: "28px 24px",
+    width: "100%",
+    maxWidth: "360px",
+    boxShadow: "0 24px 48px rgba(0,0,0,0.5)",
+    direction: "rtl" as const,
+    textAlign: "center" as const,
+  },
+  modalTitle: {
+    color: "#ffffff",
+    fontSize: "18px",
+    fontWeight: 700,
+    marginBottom: "10px",
+  },
+  modalText: {
+    color: "rgba(255,255,255,0.75)",
+    fontSize: "14px",
+    marginBottom: "24px",
+    lineHeight: 1.6,
+  },
+  modalRecap: {
+    background: "rgba(255,255,255,0.06)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: "10px",
+    padding: "12px",
+    marginBottom: "20px",
+    fontSize: "13px",
+    color: "rgba(255,255,255,0.9)",
+    textAlign: "right" as const,
+  },
+  modalButtons: {
+    display: "flex",
+    gap: "12px",
+  },
+  modalBtnConfirm: {
+    flex: 1,
+    padding: "12px",
+    background: "linear-gradient(135deg, #22c55e, #16a34a)",
+    border: "none",
+    borderRadius: "10px",
+    color: "#ffffff",
+    fontSize: "15px",
+    fontWeight: 700,
+    cursor: "pointer" as const,
+  },
+  modalBtnCancel: {
+    flex: 1,
+    padding: "12px",
+    background: "rgba(255,255,255,0.08)",
+    border: "1px solid rgba(255,255,255,0.2)",
+    borderRadius: "10px",
+    color: "#ffffff",
+    fontSize: "15px",
+    fontWeight: 700,
+    cursor: "pointer" as const,
+  },
+});
 
-export default function Formulaire() {
+export default function Formulaire({
+  transparent = false,
+  offreParDefaut = "",
+  verrouillerOffre = false,
+}: FormulaireProps) {
+  const S = getStyles(transparent);
+
   const [formData, setFormData] = useState<FormData>({
     nom: "",
     telephone: "",
     wilaya: "",
-    offre: "",
+    offre: offreParDefaut,
   });
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [status, setStatus] = useState<Status>("idle");
+  const [showConfirm, setShowConfirm] = useState(false); // 👈 état du dialogue
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
+
+    // 👇 Filtrage spécial pour le téléphone : digits uniquement, max 10
+    if (name === "telephone") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      setFormData((prev) => ({ ...prev, telephone: digitsOnly }));
+      if (errors.telephone) {
+        setErrors((prev) => ({ ...prev, telephone: "" }));
+      }
+      return;
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof FormData]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -151,17 +250,28 @@ export default function Formulaire() {
   const validate = (): boolean => {
     const errs: Partial<FormData> = {};
     if (!formData.nom.trim()) errs.nom = "الاسم الكامل مطلوب";
-    if (!formData.telephone.trim()) errs.telephone = "رقم الهاتف مطلوب";
-    else if (!/^[0-9+\s]{7,15}$/.test(formData.telephone.trim()))
-      errs.telephone = "رقم الهاتف غير صحيح";
+
+    if (!formData.telephone.trim()) {
+      errs.telephone = "رقم الهاتف مطلوب";
+    } else if (formData.telephone.length !== 10) {
+      errs.telephone = "رقم الهاتف يجب أن يحتوي على 10 أرقام";
+    }
+
     if (!formData.wilaya.trim()) errs.wilaya = "الولاية مطلوبة";
     if (!formData.offre) errs.offre = "يرجى اختيار العرض";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = async () => {
+  // 👇 Étape 1 : clic sur "تأكيد الطلب" → valide puis ouvre le dialogue
+  const handleSubmitClick = () => {
     if (!validate()) return;
+    setShowConfirm(true);
+  };
+
+  // 👇 Étape 2 : clic sur "نعم" dans le dialogue → envoi réel
+  const handleConfirm = async () => {
+    setShowConfirm(false);
     setStatus("loading");
     try {
       await fetch(APPS_SCRIPT_URL, {
@@ -171,10 +281,19 @@ export default function Formulaire() {
         body: JSON.stringify(formData),
       });
       setStatus("success");
-      setFormData({ nom: "", telephone: "", wilaya: "", offre: "" });
+      setFormData({
+        nom: "",
+        telephone: "",
+        wilaya: "",
+        offre: offreParDefaut,
+      });
     } catch {
       setStatus("error");
     }
+  };
+
+  const handleCancel = () => {
+    setShowConfirm(false);
   };
 
   const isLoading = status === "loading";
@@ -194,7 +313,7 @@ export default function Formulaire() {
             onChange={handleChange}
             style={{
               ...S.inputBase,
-              borderColor: errors.nom ? "#ef4444" : "rgba(255,255,255,0.15)",
+              borderColor: errors.nom ? "#ef4444" : undefined,
             }}
           />
           {errors.nom && <p style={S.fieldError}>{errors.nom}</p>}
@@ -206,13 +325,14 @@ export default function Formulaire() {
             name="telephone"
             placeholder="رقم الهاتف"
             type="tel"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={10}
             value={formData.telephone}
             onChange={handleChange}
             style={{
               ...S.inputBase,
-              borderColor: errors.telephone
-                ? "#ef4444"
-                : "rgba(255,255,255,0.15)",
+              borderColor: errors.telephone ? "#ef4444" : undefined,
             }}
           />
           {errors.telephone && <p style={S.fieldError}>{errors.telephone}</p>}
@@ -227,7 +347,7 @@ export default function Formulaire() {
             onChange={handleChange}
             style={{
               ...S.inputBase,
-              borderColor: errors.wilaya ? "#ef4444" : "rgba(255,255,255,0.15)",
+              borderColor: errors.wilaya ? "#ef4444" : undefined,
             }}
           />
           {errors.wilaya && <p style={S.fieldError}>{errors.wilaya}</p>}
@@ -239,9 +359,12 @@ export default function Formulaire() {
             name="offre"
             value={formData.offre}
             onChange={handleChange}
+            disabled={verrouillerOffre}
             style={{
               ...S.selectBase,
-              borderColor: errors.offre ? "#ef4444" : "rgba(255,255,255,0.15)",
+              borderColor: errors.offre ? "#ef4444" : undefined,
+              opacity: verrouillerOffre ? 0.85 : 1,
+              cursor: verrouillerOffre ? "not-allowed" : "pointer",
             }}
           >
             {OFFRES.map((o) => (
@@ -255,7 +378,7 @@ export default function Formulaire() {
 
         {/* زر الإرسال */}
         <button
-          onClick={handleSubmit}
+          onClick={handleSubmitClick}
           disabled={isLoading}
           style={{ ...S.btn, ...(isLoading ? S.btnDisabled : {}) }}
         >
@@ -273,6 +396,32 @@ export default function Formulaire() {
           </div>
         )}
       </div>
+
+      {/* ── Dialogue de confirmation ── */}
+      {showConfirm && (
+        <div style={S.overlay} onClick={handleCancel}>
+          <div style={S.modal} onClick={(e) => e.stopPropagation()}>
+            <h3 style={S.modalTitle}>تأكيد الطلب</h3>
+            <p style={S.modalText}>هل أنت متأكد من إرسال هذا الطلب؟</p>
+
+            <div style={S.modalRecap}>
+              <div>👤 {formData.nom}</div>
+              <div>📞 {formData.telephone}</div>
+              <div>📍 {formData.wilaya}</div>
+              <div>🛒 {formData.offre}</div>
+            </div>
+
+            <div style={S.modalButtons}>
+              <button style={S.modalBtnConfirm} onClick={handleConfirm}>
+                نعم
+              </button>
+              <button style={S.modalBtnCancel} onClick={handleCancel}>
+                لا
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

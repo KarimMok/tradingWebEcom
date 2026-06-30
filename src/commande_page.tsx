@@ -1,23 +1,58 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Book from "./book.jpg";
 import Formulaire from "./fomulaire";
 
 export default function CommanderPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const isMobile = window.innerWidth < 768;
+
+  // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=💽 USB
+  const offreParDefaut = searchParams.get("offre") || "";
+  const verrouillerOffre = !!offreParDefaut; // verrouille si une offre est passée
 
   return (
     <div
       style={{ minHeight: "100vh", position: "relative", overflow: "hidden" }}
     >
-      {/* ── Fond dégradé sombre ── */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "linear-gradient(135deg, #0a0f1e 0%, #16213e 100%)",
-        }}
-      />
+      {/* ── Fond dégradé sombre (visible seulement si pas mobile, ou en fallback) ── */}
+      {!isMobile && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "linear-gradient(135deg, #0a0f1e 0%, #16213e 100%)",
+          }}
+        />
+      )}
+
+      {/* ── Image en background plein écran sur mobile ── */}
+      {isMobile && (
+        <>
+          <img
+            src={Book}
+            alt="كتاب التداول"
+            style={{
+              position: "fixed",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              zIndex: 0,
+            }}
+          />
+          {/* ── Voile sombre pour la lisibilité du formulaire ── */}
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              background:
+                "linear-gradient(180deg, rgba(10,15,30,0.35) 0%, rgba(10,15,30,0.75) 100%)",
+              zIndex: 1,
+            }}
+          />
+        </>
+      )}
 
       {/* ── Bouton retour ── */}
       <button
@@ -54,40 +89,47 @@ export default function CommanderPage() {
           display: "flex",
           flexDirection: isMobile ? "column" : "row",
           alignItems: "center",
-          justifyContent: "space-around",
+          justifyContent: isMobile ? "flex-end" : "space-around",
           padding: isMobile ? "80px 16px 40px" : "40px 60px",
           gap: "40px",
         }}
       >
-        {/* ── Photo ── */}
-        <img
-          src={Book}
-          alt="كتاب التداول"
-          style={{
-            width: isMobile ? "100%" : "45%",
-            maxHeight: "80vh",
-            objectFit: "contain",
-            borderRadius: "16px",
-            filter: "drop-shadow(0 20px 40px rgba(0,0,0,0.6))",
-          }}
-        />
+        {/* ── Photo (uniquement en desktop, car en mobile elle est en background) ── */}
+        {!isMobile && (
+          <img
+            src={Book}
+            alt="كتاب التداول"
+            style={{
+              width: "45%",
+              maxHeight: "80vh",
+              objectFit: "contain",
+              borderRadius: "16px",
+              filter: "drop-shadow(0 20px 40px rgba(0,0,0,0.6))",
+            }}
+          />
+        )}
 
         {/* ── Formulaire ── */}
         <div
           style={{
-            background: "rgba(10, 15, 40, 0.65)",
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
-            border: "1px solid rgba(255,255,255,0.12)",
-            borderRadius: "24px",
+            background: isMobile ? "transparent" : "rgba(10, 15, 40, 0.65)",
+            backdropFilter: isMobile ? "none" : "blur(24px)",
+            WebkitBackdropFilter: isMobile ? "none" : "blur(24px)",
+            border: isMobile ? "none" : "1px solid rgba(255,255,255,0.12)",
+            borderRadius: isMobile ? 0 : "24px",
             width: "100%",
             maxWidth: "420px",
-            boxShadow:
-              "0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05)",
+            boxShadow: isMobile
+              ? "none"
+              : "0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05)",
             overflow: "hidden",
           }}
         >
-          <Formulaire />
+          <Formulaire
+            transparent={isMobile}
+            offreParDefaut={offreParDefaut}
+            verrouillerOffre={verrouillerOffre}
+          />
         </div>
       </div>
     </div>
