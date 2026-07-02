@@ -313,15 +313,15 @@ export default function HomePage() {
               boxShadow: "0 4px 20px rgba(184,134,11,0.35)",
             }}
             onClick={() =>
-              (window.location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(
-                "أريد معلومات"
-              )}`)
+              document
+                .getElementById("offers")
+                ?.scrollIntoView({ behavior: "smooth" })
             }
           >
-            ابدأ الآن 🚀
+            اكتشف العروض ↓🚀
           </button>
 
-          <button
+          {/* <button
             style={{
               background: "rgba(255,255,255,0.1)",
               color: "#fff",
@@ -340,7 +340,7 @@ export default function HomePage() {
             }
           >
             اكتشف العروض ↓
-          </button>
+          </button> */}
         </div>
 
         <div

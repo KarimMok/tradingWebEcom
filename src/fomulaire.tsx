@@ -1,4 +1,5 @@
 import { useState, ChangeEvent, CSSProperties } from "react";
+import WILAYAS, { Wilaya } from "./data/wilaya";
 
 // 🔴 Remplace par ton URL Apps Script après déploiement
 const APPS_SCRIPT_URL =
@@ -339,17 +340,26 @@ export default function Formulaire({
         </div>
 
         {/* الولاية */}
+
         <div style={S.field}>
-          <input
+          <select
             name="wilaya"
-            placeholder="الولاية"
             value={formData.wilaya}
             onChange={handleChange}
             style={{
-              ...S.inputBase,
+              ...S.selectBase,
               borderColor: errors.wilaya ? "#ef4444" : undefined,
             }}
-          />
+          >
+            <option value="" disabled>
+              اختر الولاية
+            </option>
+            {WILAYAS.map((w: Wilaya) => (
+              <option key={w.num} value={w.name}>
+                {w.num} - {w.name}
+              </option>
+            ))}
+          </select>
           {errors.wilaya && <p style={S.fieldError}>{errors.wilaya}</p>}
         </div>
 
