@@ -3,7 +3,7 @@ import WILAYAS, { Wilaya } from "./data/wilaya";
 
 // 🔴 Remplace par ton URL Apps Script après déploiement
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbyJewistCbSOPWQO5B72avb_iUkGET_sODGlQ6tEpudsZvU7Ka2pkPvjrjN6MoghRZm/exec";
+  "https://script.google.com/macros/s/AKfycbx4tShuq2Fg8SVuS4mfHMvdYE_XpRWJo_raf2dq9s3FQ7GLtamB6FCjihwPazbfn9Ab/exec";
 
 interface FormData {
   nom: string;
