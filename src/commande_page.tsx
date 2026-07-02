@@ -1,10 +1,12 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
-import Book from "./book.jpg";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+
 import Formulaire from "./fomulaire";
 
 export default function CommanderPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const image = location.state?.image;
   const isMobile = window.innerWidth < 768;
 
   // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=💽 USB
@@ -30,8 +32,8 @@ export default function CommanderPage() {
       {isMobile && (
         <>
           <img
-            src={Book}
-            alt="كتاب التداول"
+            src={image}
+            alt="photo"
             style={{
               position: "fixed",
               inset: 0,
@@ -97,8 +99,8 @@ export default function CommanderPage() {
         {/* ── Photo (uniquement en desktop, car en mobile elle est en background) ── */}
         {!isMobile && (
           <img
-            src={Book}
-            alt="كتاب التداول"
+            src={image}
+            alt="image"
             style={{
               width: "45%",
               maxHeight: "80vh",

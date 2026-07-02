@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import Book from "./book.jpg";
+import Book from "../assets/book.jpg";
+import pack from "../assets/pack.png";
+import usb from "../assets/usb.png";
 import Formulaire from "./fomulaire";
 
 // ─── Tokens — thème clair ───────────────────────────────────────
@@ -32,7 +34,7 @@ interface OfferCard {
   desc: string;
   waText: string;
   featured?: boolean;
-  isBook?: boolean;
+  img?: string;
 }
 
 const OFFERS: OfferCard[] = [
@@ -44,7 +46,7 @@ const OFFERS: OfferCard[] = [
     priceColor: C.green,
     desc: "من 0 إلى الاحتراف",
     waText: "طلب كتاب التداول",
-    isBook: true,
+    img: Book,
   },
   {
     emoji: "💽",
@@ -55,6 +57,7 @@ const OFFERS: OfferCard[] = [
     desc: "استراتيجيات + متابعة",
     waText: "طلب Formation USB",
     featured: true,
+    img: usb,
   },
   {
     emoji: "💼",
@@ -64,6 +67,7 @@ const OFFERS: OfferCard[] = [
     priceColor: C.blue,
     desc: "كتاب + USB + Bonus 🎁",
     waText: "طلب Pack كامل",
+    img: pack,
   },
 ];
 
@@ -108,12 +112,8 @@ function OfferCardItem({
   onBook: () => void;
 }) {
   const handleClick = () => {
-    if (offer.isBook) {
+    if (offer) {
       onBook();
-    } else {
-      window.location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(
-        offer.waText
-      )}`;
     }
   };
 
@@ -155,39 +155,20 @@ function OfferCardItem({
           ⭐ الأكثر طلباً
         </div>
       )}
-
-      {offer.isBook ? (
-        <img
-          src={Book}
-          alt="كتاب التداول"
-          style={{
-            width: "100%",
-            height: "200px",
-            objectFit: "cover",
-            borderRadius: "12px",
-            marginBottom: "16px",
-            display: "block",
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            width: "100%",
-            height: "200px",
-            background: C.goldDim,
-            borderRadius: "12px",
-            marginBottom: "16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "56px",
-            border: `1px solid ${C.goldBorder}`,
-          }}
-        >
-          {offer.emoji}
-        </div>
-      )}
-
+      (
+      <img
+        src={offer.img}
+        alt="كتاب التداول"
+        style={{
+          width: "100%",
+          height: "200px",
+          objectFit: "cover",
+          borderRadius: "12px",
+          marginBottom: "16px",
+          display: "block",
+        }}
+      />
+      ) :
       <h3
         style={{
           color: C.text,
@@ -219,7 +200,6 @@ function OfferCardItem({
       >
         {offer.desc}
       </p>
-
       <button style={S.goldBtn} onClick={handleClick}>
         Commander →
       </button>
@@ -423,7 +403,12 @@ export default function HomePage() {
               key={offer.title}
               offer={offer}
               onBook={() =>
-                navigate("/commander?offre=" + encodeURIComponent(offer.option))
+                navigate(
+                  "/commander?offre=" + encodeURIComponent(offer.option),
+                  {
+                    state: { image: offer.img },
+                  }
+                )
               }
             />
           ))}
