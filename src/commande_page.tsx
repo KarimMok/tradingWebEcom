@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
-import Formulaire from "./fomulaire";
+import Formulaire from "./Formulaire";
 
 export default function CommanderPage() {
   const navigate = useNavigate();
@@ -9,7 +9,7 @@ export default function CommanderPage() {
   const image = location.state?.image;
   const isMobile = window.innerWidth < 768;
 
-  // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=💽 USB
+  // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=🗃️ USB
   const offreParDefaut = searchParams.get("offre") || "";
   const verrouillerOffre = !!offreParDefaut; // verrouille si une offre est passée
 

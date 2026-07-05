@@ -11,6 +11,8 @@ const C = {
   goldDim: "rgba(184,134,11,0.12)",
   goldBorder: "rgba(184,134,11,0.25)",
   green: "#0a8a4e",
+  greenDim: "rgba(10,138,78,0.10)",
+  greenBorder: "rgba(10,138,78,0.28)",
   blue: "#0077b6",
   bg: "#f5f4f0",
   bgSection: "#eeecea",
@@ -42,16 +44,16 @@ const OFFERS: OfferCard[] = [
     emoji: "📘",
     title: "كتاب التداول",
     option: "📘 كتاب",
-    price: "4500 DA",
+    price: "6500 DA",
     priceColor: C.green,
     desc: "من 0 إلى الاحتراف",
     waText: "طلب كتاب التداول",
     img: Book,
   },
   {
-    emoji: "💽",
+    emoji: "🗃️",
     title: "Formation USB",
-    option: "💽 USB",
+    option: "🗃️ USB",
     price: "12000 DA",
     priceColor: C.gold,
     desc: "استراتيجيات + متابعة",
@@ -63,7 +65,7 @@ const OFFERS: OfferCard[] = [
     emoji: "💼",
     title: "Pack كامل",
     option: "💼 Pack",
-    price: "14900 DA",
+    price: "16900 DA",
     priceColor: C.blue,
     desc: "كتاب + USB + Bonus 🎁",
     waText: "طلب Pack كامل",
@@ -102,6 +104,23 @@ const S = {
     marginBottom: "48px",
     fontSize: "15px",
   },
+
+  freeDeliveryBadge: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    background: C.greenDim,
+    border: `1px solid ${C.greenBorder}`,
+    color: C.green,
+    borderRadius: "999px",
+    padding: "8px 20px",
+    fontSize: "14px",
+    fontWeight: 700,
+    margin: "0 auto 20px",
+    width: "fit-content",
+    letterSpacing: "0.2px",
+  } as React.CSSProperties,
 };
 
 function OfferCardItem({
@@ -320,27 +339,6 @@ export default function HomePage() {
           >
             اكتشف العروض ↓🚀
           </button>
-
-          {/* <button
-            style={{
-              background: "rgba(255,255,255,0.1)",
-              color: "#fff",
-              padding: "14px 36px",
-              border: "1px solid rgba(255,255,255,0.25)",
-              borderRadius: "12px",
-              fontSize: "16px",
-              fontWeight: 600,
-              cursor: "pointer",
-              backdropFilter: "blur(10px)",
-            }}
-            onClick={() =>
-              document
-                .getElementById("offers")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            اكتشف العروض ↓
-          </button> */}
         </div>
 
         <div
@@ -386,6 +384,12 @@ export default function HomePage() {
         id="offers"
         style={{ background: C.bgSection, padding: "80px 20px" }}
       >
+        {/* 🚚 Badge livraison gratuite */}
+        <div style={S.freeDeliveryBadge}>
+          <span style={{ fontSize: "40px", lineHeight: 1 }}>🚚</span>
+          <span>توصيل مجاني لجميع ولايات الجزائر</span>
+        </div>
+
         <h2 style={S.sectionTitle}>العروض</h2>
         <p style={S.sectionSub}>اختر العرض المناسب لمستواك وهدفك</p>
 

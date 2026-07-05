@@ -1,5 +1,6 @@
-import { useState, ChangeEvent, CSSProperties } from "react";
+import { useState, useMemo, ChangeEvent, CSSProperties } from "react";
 import WILAYAS, { Wilaya } from "./data/wilaya";
+import COMMUNES, { Commune } from "./data/commune";
 
 // 🔴 Remplace par ton URL Apps Script après déploiement
 const APPS_SCRIPT_URL =
@@ -8,7 +9,8 @@ const APPS_SCRIPT_URL =
 interface FormData {
   nom: string;
   telephone: string;
-  wilaya: string;
+  wilaya: string; // num de la wilaya sélectionnée
+  commune: string; // nom de la commune sélectionnée
   offre: string;
 }
 
@@ -23,7 +25,7 @@ interface FormulaireProps {
 const OFFRES = [
   { value: "", label: "اختيار العرض", disabled: true },
   { value: "📘 كتاب", label: "📘 كتاب" },
-  { value: "💽 USB", label: "💽 USB" },
+  { value: "🗃️ USB", label: "🗃️ USB" },
   { value: "💼 Pack", label: "💼 Pack" },
 ];
 
@@ -93,6 +95,16 @@ const getStyles = (transparent: boolean): Record<string, CSSProperties> => ({
     boxSizing: "border-box" as const,
     cursor: "pointer" as const,
     direction: "rtl" as const,
+  },
+  selectDisabled: {
+    opacity: 0.5,
+    cursor: "not-allowed" as const,
+  },
+  hint: {
+    color: "rgba(255,255,255,0.5)",
+    fontSize: "12px",
+    marginTop: "4px",
+    paddingRight: "4px",
   },
   btn: {
     width: "100%",
@@ -221,11 +233,18 @@ export default function Formulaire({
     nom: "",
     telephone: "",
     wilaya: "",
+    commune: "",
     offre: offreParDefaut,
   });
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [showConfirm, setShowConfirm] = useState(false); // 👈 état du dialogue
+
+  // 👇 communes filtrées selon la wilaya choisie (formData.wilaya = "num" de la wilaya)
+  const communesDisponibles = useMemo<Commune[]>(() => {
+    if (!formData.wilaya) return [];
+    return COMMUNES.filter((c) => c.wilayaNum === formData.wilaya);
+  }, [formData.wilaya]);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -239,6 +258,13 @@ export default function Formulaire({
       if (errors.telephone) {
         setErrors((prev) => ({ ...prev, telephone: "" }));
       }
+      return;
+    }
+
+    // 👇 Quand on change de wilaya, on réinitialise la commune choisie
+    if (name === "wilaya") {
+      setFormData((prev) => ({ ...prev, wilaya: value, commune: "" }));
+      setErrors((prev) => ({ ...prev, wilaya: "", commune: "" }));
       return;
     }
 
@@ -259,6 +285,7 @@ export default function Formulaire({
     }
 
     if (!formData.wilaya.trim()) errs.wilaya = "الولاية مطلوبة";
+    if (!formData.commune.trim()) errs.commune = "البلدية مطلوبة";
     if (!formData.offre) errs.offre = "يرجى اختيار العرض";
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -275,17 +302,22 @@ export default function Formulaire({
     setShowConfirm(false);
     setStatus("loading");
     try {
+      const wilayaChoisie = WILAYAS.find((w) => w.num === formData.wilaya);
       await fetch(APPS_SCRIPT_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          wilaya: wilayaChoisie ? wilayaChoisie.name : formData.wilaya,
+        }),
       });
       setStatus("success");
       setFormData({
         nom: "",
         telephone: "",
         wilaya: "",
+        commune: "",
         offre: offreParDefaut,
       });
     } catch {
@@ -298,6 +330,7 @@ export default function Formulaire({
   };
 
   const isLoading = status === "loading";
+  const wilayaSelectionnee = WILAYAS.find((w) => w.num === formData.wilaya);
 
   return (
     <div style={S.wrapper}>
@@ -340,7 +373,6 @@ export default function Formulaire({
         </div>
 
         {/* الولاية */}
-
         <div style={S.field}>
           <select
             name="wilaya"
@@ -355,12 +387,42 @@ export default function Formulaire({
               اختر الولاية
             </option>
             {WILAYAS.map((w: Wilaya) => (
-              <option key={w.num} value={w.name}>
+              <option key={w.num} value={w.num}>
                 {w.num} - {w.name}
               </option>
             ))}
           </select>
           {errors.wilaya && <p style={S.fieldError}>{errors.wilaya}</p>}
+        </div>
+
+        {/* البلدية (dépend de la wilaya sélectionnée) */}
+        <div style={S.field}>
+          <select
+            name="commune"
+            value={formData.commune}
+            onChange={handleChange}
+            disabled={!formData.wilaya}
+            style={{
+              ...S.selectBase,
+              ...(!formData.wilaya ? S.selectDisabled : {}),
+              borderColor: errors.commune ? "#ef4444" : undefined,
+            }}
+          >
+            <option value="" disabled>
+              {formData.wilaya ? "اختر البلدية" : "اختر الولاية أولاً"}
+            </option>
+            {communesDisponibles.map((c: Commune) => (
+              <option key={c.num} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          {errors.commune && <p style={S.fieldError}>{errors.commune}</p>}
+          {formData.wilaya && communesDisponibles.length === 0 && (
+            <p style={S.hint}>
+              لا تتوفر قائمة بلديات لهذه الولاية حالياً
+            </p>
+          )}
         </div>
 
         {/* اختيار العرض */}
@@ -417,7 +479,10 @@ export default function Formulaire({
             <div style={S.modalRecap}>
               <div>👤 {formData.nom}</div>
               <div>📞 {formData.telephone}</div>
-              <div>📍 {formData.wilaya}</div>
+              <div>
+                📍 {wilayaSelectionnee ? wilayaSelectionnee.name : ""} -{" "}
+                {formData.commune}
+              </div>
               <div>🛒 {formData.offre}</div>
             </div>
 
