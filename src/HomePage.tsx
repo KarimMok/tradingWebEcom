@@ -25,8 +25,6 @@ const C = {
   hero: "#0f1a2e",
 } as const;
 
-const PHONE = "213XXXXXXXXX";
-
 interface OfferCard {
   emoji: string;
   title: string;
@@ -411,7 +409,7 @@ export default function HomePage() {
                   "/commander?offre=" + encodeURIComponent(offer.option),
                   {
                     state: { image: offer.img },
-                  }
+                  },
                 )
               }
             />
