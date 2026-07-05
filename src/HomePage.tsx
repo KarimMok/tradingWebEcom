@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import Book from "../assets/book.jpg";
 import pack from "../assets/pack.png";
 import usb from "../assets/usb.png";
-import Formulaire from "./fomulaire";
+import Formulaire from "./Formulaire";
 
 // ─── Tokens — thème clair ───────────────────────────────────────
 const C = {
