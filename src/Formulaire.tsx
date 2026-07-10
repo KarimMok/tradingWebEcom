@@ -4,7 +4,7 @@ import COMMUNES, { Commune } from "./data/commune";
 
 // 🔴 Remplace par ton URL Apps Script après déploiement
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbx4tShuq2Fg8SVuS4mfHMvdYE_XpRWJo_raf2dq9s3FQ7GLtamB6FCjihwPazbfn9Ab/exec";
+  "https://script.google.com/macros/s/AKfycbzr4MUYlZyWldhLuE6BEg6fcPRZkv13aPO69trxOSSWFYrlQm76XzyHmLLVcAFqVR9h/exec";
 
 interface FormData {
   nom: string;
@@ -247,7 +247,7 @@ export default function Formulaire({
   }, [formData.wilaya]);
 
   const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
 
@@ -419,9 +419,7 @@ export default function Formulaire({
           </select>
           {errors.commune && <p style={S.fieldError}>{errors.commune}</p>}
           {formData.wilaya && communesDisponibles.length === 0 && (
-            <p style={S.hint}>
-              لا تتوفر قائمة بلديات لهذه الولاية حالياً
-            </p>
+            <p style={S.hint}>لا تتوفر قائمة بلديات لهذه الولاية حالياً</p>
           )}
         </div>
 
