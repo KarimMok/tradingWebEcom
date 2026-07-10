@@ -42,32 +42,33 @@ const OFFERS: OfferCard[] = [
     emoji: "📘",
     title: "كتاب التداول",
     option: "📘 كتاب",
-    price: "6500 DA",
+    price: "5500 DA",
     priceColor: C.green,
     desc: "من 0 إلى الاحتراف",
     waText: "طلب كتاب التداول",
     img: Book,
   },
   {
-    emoji: "🗃️",
-    title: "Formation USB",
-    option: "🗃️ USB",
-    price: "12000 DA",
-    priceColor: C.gold,
-    desc: "استراتيجيات + متابعة",
-    waText: "طلب Formation USB",
-    featured: true,
-    img: usb,
-  },
-  {
     emoji: "💼",
     title: "Pack كامل",
     option: "💼 Pack",
-    price: "16900 DA",
-    priceColor: C.blue,
+    price: "12500 DA",
+    priceColor: C.gold,
     desc: "كتاب + USB + Bonus 🎁",
     waText: "طلب Pack كامل",
+    featured: true,
     img: pack,
+  },
+  {
+    emoji: "🗃️",
+    title: "Formation USB",
+    option: "🗃️ USB",
+    price: "8500 DA",
+    priceColor: C.blue,
+    desc: "استراتيجيات + متابعة",
+    waText: "طلب Formation USB",
+    // featured: true,
+    img: usb,
   },
 ];
 
@@ -172,7 +173,7 @@ function OfferCardItem({
           ⭐ الأكثر طلباً
         </div>
       )}
-      (
+
       <img
         src={offer.img}
         alt="كتاب التداول"
@@ -185,7 +186,6 @@ function OfferCardItem({
           display: "block",
         }}
       />
-      ) :
       <h3
         style={{
           color: C.text,
