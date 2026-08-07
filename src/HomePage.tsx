@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import Book from "../assets/book.jpg";
+// import Book from "../assets/book.jpg";
 import pack from "../assets/pack.png";
-import usb from "../assets/usb.png";
+import e_learn from "../assets/e-learn.jpeg";
 import Formulaire from "./Formulaire";
 
 // ─── Tokens — thème clair ───────────────────────────────────────
@@ -38,16 +38,16 @@ interface OfferCard {
 }
 
 const OFFERS: OfferCard[] = [
-  {
-    emoji: "📘",
-    title: "كتاب التداول",
-    option: "📘 كتاب",
-    price: "5500 DA",
-    priceColor: C.green,
-    desc: "من 0 إلى الاحتراف",
-    waText: "طلب كتاب التداول",
-    img: Book,
-  },
+  // {
+  //   emoji: "📘",
+  //   title: "كتاب التداول",
+  //   option: "📘 كتاب",
+  //   price: "5500 DA",
+  //   priceColor: C.green,
+  //   desc: "من 0 إلى الاحتراف",
+  //   waText: "طلب كتاب التداول",
+  //   img: Book,
+  // },
   {
     emoji: "💼",
     title: "Pack كامل",
@@ -59,16 +59,17 @@ const OFFERS: OfferCard[] = [
     featured: true,
     img: pack,
   },
+
   {
-    emoji: "🗃️",
-    title: "Formation USB",
-    option: "🗃️ USB",
-    price: "8500 DA",
-    priceColor: C.blue,
-    desc: "استراتيجيات + متابعة",
-    waText: "طلب Formation USB",
+    emoji: "💻",
+    title: "باقة تدريب أونلاين",
+    option: "💻 باقة تدريب أونلاين",
+    price: "18000 DA",
+    priceColor: C.green,
+    desc: "دروس أونلاين + كتاب مجاني + دعم مستمر",
+    waText: "طلب باقة تدريب أونلاين",
     // featured: true,
-    img: usb,
+    img: e_learn,
   },
 ];
 

@@ -24,9 +24,8 @@ interface FormulaireProps {
 
 const OFFRES = [
   { value: "", label: "اختيار العرض", disabled: true },
-  { value: "📘 كتاب", label: "📘 كتاب" },
-  { value: "🗃️ USB", label: "🗃️ USB" },
   { value: "💼 Pack", label: "💼 Pack" },
+  { value: "💻 باقة تدريب أونلاين", label: "💻 باقة تدريب أونلاين" },
 ];
 
 const getStyles = (transparent: boolean): Record<string, CSSProperties> => ({

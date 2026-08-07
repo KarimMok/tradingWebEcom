@@ -1,17 +1,32 @@
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import Formulaire from "./Formulaire";
+// import Formulaire from "./Formulaire";
+import pack from "../assets/pack.png";
+import e_learn from "../assets/e-learn.jpeg";
+// 👇 importe ici toutes les images utilisées dans tes offres (Book, usb, etc.)
+
+// ─── Mapping offre → image ───────────────────────────────
+const IMAGES_PAR_OFFRE: Record<string, string> = {
+  "💼 Pack": pack,
+  // "🗃️ USB": e_learn, // remplace par la vraie image USB si différente
+  "💻 باقة تدريب أونلاين": e_learn,
+  // "📘 كتاب": Book,
+};
 
 export default function CommanderPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const image = location.state?.image;
+  //const image = location.state?.image;
   const isMobile = window.innerWidth < 768;
 
   // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=🗃️ USB
   const offreParDefaut = searchParams.get("offre") || "";
   const verrouillerOffre = !!offreParDefaut; // verrouille si une offre est passée
+  // 👇 vérifie si l'offre sélectionnée est la formation en ligne
+  const estFormationEnLigne = offreParDefaut === "💻 باقة تدريب أونلاين";
+  const image = location.state?.image || IMAGES_PAR_OFFRE[offreParDefaut];
 
   return (
     <div
@@ -132,6 +147,39 @@ export default function CommanderPage() {
             offreParDefaut={offreParDefaut}
             verrouillerOffre={verrouillerOffre}
           />
+          {estFormationEnLigne && (
+            <div
+              dir="rtl"
+              style={{
+                padding: "20px 24px",
+                color: "#fff",
+                fontSize: "14px",
+                lineHeight: "1.8",
+                borderBottom: "1px solid rgba(255,255,255,0.12)",
+                background: "rgba(6, 1, 1, 0.71)",
+              }}
+            >
+              <p
+                style={{
+                  fontWeight: 700,
+                  fontSize: "16px",
+                  marginBottom: "10px",
+                }}
+              >
+                Formation BK Trading LIVE
+              </p>
+              <p style={{ marginBottom: "10px" }}>
+                احصل على باك متكامل يجمع بين التعلم النظري والتطبيقي 👇
+              </p>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                <li>✔️ 📘 كتاب احترافي في التداول</li>
+                <li>✔️ 🔐 QR Code خاص في ظهر الكتاب</li>
+                <li>✔️ 💻 accès إلى Formation Google Meet Live</li>
+                <li>✔️ 📲 دخول إلى Groupe Telegram privé</li>
+                <li>✔️ 🎯 استراتيجيات حصرية + شرح مباشر</li>
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </div>
