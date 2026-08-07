@@ -26,6 +26,7 @@ const C = {
 } as const;
 
 interface OfferCard {
+  slug: string;
   emoji: string;
   title: string;
   option: string;
@@ -49,6 +50,7 @@ const OFFERS: OfferCard[] = [
   //   img: Book,
   // },
   {
+    slug: "pack",
     emoji: "💼",
     title: "Pack كامل",
     option: "💼 Pack",
@@ -61,6 +63,7 @@ const OFFERS: OfferCard[] = [
   },
 
   {
+    slug: "formation",
     emoji: "💻",
     title: "باقة تدريب أونلاين",
     option: "💻 باقة تدريب أونلاين",
@@ -406,12 +409,9 @@ export default function HomePage() {
               key={offer.title}
               offer={offer}
               onBook={() =>
-                navigate(
-                  "/commander?offre=" + encodeURIComponent(offer.option),
-                  {
-                    state: { image: offer.img },
-                  },
-                )
+                navigate("/commander?offre=" + offer.slug, {
+                  state: { image: offer.img },
+                })
               }
             />
           ))}

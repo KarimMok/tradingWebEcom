@@ -7,11 +7,11 @@ import e_learn from "../assets/e-learn.jpeg";
 // 👇 importe ici toutes les images utilisées dans tes offres (Book, usb, etc.)
 
 // ─── Mapping offre → image ───────────────────────────────
-const IMAGES_PAR_OFFRE: Record<string, string> = {
-  "💼 Pack": pack,
-  // "🗃️ USB": e_learn, // remplace par la vraie image USB si différente
-  "💻 باقة تدريب أونلاين": e_learn,
-  // "📘 كتاب": Book,
+const OFFRES_PAR_SLUG: Record<string, { option: string; img: string }> = {
+  pack: { option: "💼 Pack", img: pack },
+  formation: { option: "💻 باقة تدريب أونلاين", img: e_learn },
+  // livre: { option: "📘 كتاب", img: Book },
+  // usb: { option: "🗃️ USB", img: e_learn },
 };
 
 export default function CommanderPage() {
@@ -21,12 +21,16 @@ export default function CommanderPage() {
   //const image = location.state?.image;
   const isMobile = window.innerWidth < 768;
 
-  // 👇 récupère "offre" depuis l'URL, ex: /commander?offre=🗃️ USB
-  const offreParDefaut = searchParams.get("offre") || "";
-  const verrouillerOffre = !!offreParDefaut; // verrouille si une offre est passée
-  // 👇 vérifie si l'offre sélectionnée est la formation en ligne
-  const estFormationEnLigne = offreParDefaut === "💻 باقة تدريب أونلاين";
-  const image = location.state?.image || IMAGES_PAR_OFFRE[offreParDefaut];
+  // 👇 récupère le slug depuis l'URL, ex: /commander?offre=formation
+  const slug = searchParams.get("offre") || "";
+  const offreInfo = OFFRES_PAR_SLUG[slug];
+
+  // 👇 si props/state nulls → fallback sur le mapping via slug
+  const image = location.state?.image || offreInfo?.img;
+  const offreParDefaut = offreInfo?.option || ""; // valeur complète pour le Formulaire
+  const verrouillerOffre = !!offreParDefaut;
+
+  const estFormationEnLigne = slug === "formation";
 
   return (
     <div
